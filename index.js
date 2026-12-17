@@ -4,6 +4,7 @@ import { join } from 'node:path'
 import { pluginOptions, publishMood, readRecent, readStatus } from './lib/qzone.js'
 import { clearSession, startQrLogin, pollQrLogin, loadSession } from './lib/qqlogin.js'
 import { startQrLoginSilent, pollQrLoginSilent, closeSilentBrowser, resetSilentProfile, refreshSessionViaSilent } from './lib/silent.js'
+import { resolveConnection, trustGuard } from './lib/trust-fence.js'
 
 export const name = 'qzone'
 export const inject = ['tools', 'systemPrompt', 'webServer']
@@ -564,6 +565,8 @@ export function apply(ctx, config = {}) {
       path: '/api/qzone',
       handler: async (req, res) => {
         try {
+          // 面板接口可能改动登录态、发说说，先过信任栅栏再进业务
+          if (trustGuard(resolveConnection(ctx), req, res, sendJson)) return
           const base = `http://${String(req.headers?.host || '127.0.0.1')}`
           await handle(req, res, new URL(String(req.url || '/'), base))
         } catch (e) {

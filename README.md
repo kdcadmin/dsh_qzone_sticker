@@ -93,8 +93,23 @@ lib/qqlogin.js      # QQ 扫码接口 + 会话落盘
 lib/silent.js       # 静默 Chrome + CDP 扫码
 lib/uipost.js       # 网页 UI 带图发表
 lib/upload.js       # 相册接口上传图片
+lib/trust-fence.js  # /api/qzone 路由的信任栅栏
 cordis.patch.yml    # 插件配置（uin / 上限 / 间隔）
 ```
+
+## HTTP 路由鉴权（0.4.2 起）
+
+`/api/qzone` 下的所有接口（status、扫码登录、退出登录、recent、config、thumb、stickers、publish）在进入业务逻辑前，先调用宿主的 `connection.requestRejection(req)`：
+
+| 返回值 | 行为 |
+| --- | --- |
+| `undefined` / `null` | 放行 |
+| `401` / `403` 等状态码 | 按该状态码拒绝，返回 `{ ok: false, message: 'request rejected' }` |
+| `connection` 服务不存在、类型不对或抛错 | `503` fail-closed，返回 `{ ok: false, message: 'connection guard unavailable' }` |
+
+动机：这些接口能改登录态、能直接发说说，只靠「监听 127.0.0.1」不足以证明调用方可信；同机的其它进程或被打开的本地页面发来的请求同样会落到插件路由上。加栅栏后，未经宿主认证的连接一律被挡在业务逻辑之外，且服务缺失时宁可打不开面板也不放行。
+
+测试：`node --test tests/trust-fence.test.mjs`（7 条，覆盖放行 / 401 / 403 / 服务缺失 / 抛错 / 非数字返回值 / 服务解析优先级）。
 
 ## License
 

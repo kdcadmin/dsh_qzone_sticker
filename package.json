@@ -1,6 +1,6 @@
 {
   "name": "dsh-qzone",
-  "version": "0.4.1",
+  "version": "0.4.2",
   "type": "module",
   "description": "DeepSeek Harness 插件：静默 Chrome 扫码登录，自动给 QQ 空间发说说，支持配图、每日上限、主动发。",
   "main": "index.js",
@@ -20,6 +20,7 @@
     "lib/qzone.js",
     "lib/session.js",
     "lib/silent.js",
+    "lib/trust-fence.js",
     "lib/uipost.js",
     "lib/upload.js"
   ],
